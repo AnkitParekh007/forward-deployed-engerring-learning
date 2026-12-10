@@ -364,7 +364,7 @@ function playbookRound(co) {
   return id === co.id ? Number(round) || 0 : 0;
 }
 
-// Fade sections in as they scroll into view. Runs only on route changes (in-place re-renders never
+// Animate sections as they scroll into view. Runs only on route changes (in-place re-renders never
 // flicker), skips anything already on screen, and does nothing when the user prefers reduced motion.
 const REVEAL = '.card, .panel, .callout, .check, .station, .table-wrap, .steps, .timeline, .lab-tile';
 let revealObserver = null;
@@ -373,7 +373,7 @@ function revealOnScroll() {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   revealObserver = new IntersectionObserver((entries) => {
     entries.filter((e) => e.isIntersecting).forEach((e, i) => {
-      e.target.style.setProperty('--reveal-delay', `${Math.min(i, 5) * 70}ms`);
+      e.target.style.setProperty('--reveal-delay', `${Math.min(i, 4) * 45}ms`);
       e.target.classList.add('is-in');
       revealObserver.unobserve(e.target);
     });
@@ -1902,9 +1902,10 @@ document.addEventListener('keydown', (e) => {
 
 document.getElementById('themeToggle').addEventListener('click', () => {
   const next = effectiveTheme() === 'light' ? 'dark' : 'light';
+  document.documentElement.classList.add('theme-transition');
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem('fde_theme', next); } catch { /* ignore */ }
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', next === 'light' ? '#F5F6F2' : '#0A0E14');
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   renderChrome(parseHash().path);
 });
 

@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0A0E14"/><text x="32" y="41" fill="#3DDC97" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="700" text-anchor="middle">FDE</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#412795"/>
+      <stop offset="1" stop-color="#271346"/>
+    </linearGradient>
+    <linearGradient id="route" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#C5A7FF"/>
+      <stop offset="1" stop-color="#8EF5F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#tile)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#C5A7FF" stroke-opacity=".65" stroke-width="2"/>
+  <path d="M17 44l12-13 8 6 12-17m-11 2 11-2 1 11" fill="none" stroke="url(#route)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="17" cy="44" r="4" fill="#FF9ED6"/>
+</svg>
