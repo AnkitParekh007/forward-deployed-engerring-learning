@@ -5,7 +5,7 @@
   const media = window.matchMedia('(prefers-color-scheme: dark)');
   const MODE_KEY = 'fde_theme', PALETTE_KEY = 'fde_palette';
   const themeColors = {
-    aurora: { light: '#F8F5FF', dark: '#110D20' },
+    claude: { light: '#F5F1E8', dark: '#24211D' },
     graphite: { light: '#FAFAFA', dark: '#0A0A0B' },
     forest: { light: '#F6F4E9', dark: '#0B0E0A' }
   };
@@ -16,7 +16,7 @@
     {id:'system',label:'Auto',icon:'monitor'}
   ];
   const palettes = [
-    {id:'aurora',name:'Aurora',note:'Lavender, indigo and iridescent glow',swatch:['#7454F0','#F496D6','#6EC8FF']},
+    {id:'claude',name:'Claude',note:'Warm ivory, charcoal and terracotta',swatch:['#C46B52','#F5F1E8','#332820']},
     {id:'graphite',name:'Graphite',note:'Monochrome line-art',swatch:['#111113','#8C8C96','#E4E4E7']},
     {id:'forest',name:'Forest',note:'Earthy green and mint accents',swatch:['#365C2C','#D5ED91','#7DE2D3']}
   ];
@@ -28,14 +28,14 @@
   };
   const svg = name => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+icons[name]+'</svg>';
   const gradient = p => 'conic-gradient('+p.swatch.concat(p.swatch[0]).join(',')+')';
-  let preference = 'system', palette = 'aurora';
+  let preference = 'system', palette = 'claude';
   let syncControls = () => {};
   function restore() {
     try {
       const mode = localStorage.getItem(MODE_KEY);
       const pal = localStorage.getItem(PALETTE_KEY);
       preference = modes.some(m=>m.id===mode) ? mode : 'system';
-      palette = palettes.some(p=>p.id===pal) ? pal : 'aurora';
+      palette = palettes.some(p=>p.id===pal) ? pal : 'claude';
     } catch { /* retain the session preference when storage is unavailable */ }
   }
   function persist(key,value) {

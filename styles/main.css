@@ -1,41 +1,41 @@
 /* ==========================================================================
    FDE from Scratch — design tokens, base, layout
-   Violet ink, orchid accents and cyan route markers.
+   Warm neutral surfaces, terracotta accents and readable status colors.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
   /* Surfaces */
-  --bg: #110D20;
-  --bg-glow: rgb(145 81 247 / 22%);
-  --surface: #1A142B;
-  --surface-2: #221A36;
-  --surface-3: #2C2145;
-  --border: #362A50;
-  --border-strong: #584574;
-  --grid-line: rgb(194 165 255 / 6%);
+  --bg: #24211D;
+  --bg-glow: rgb(201 109 81 / 20%);
+  --surface: #2D2924;
+  --surface-2: #37312B;
+  --surface-3: #463E35;
+  --border: #4C4339;
+  --border-strong: #6F6052;
+  --grid-line: rgb(232 207 184 / 6%);
 
   /* Text */
-  --text: #F8F4FF;
-  --text-muted: #C5B9D8;
-  --text-dim: #AA9CBD;
+  --text: #F6F0E6;
+  --text-muted: #D5C9BA;
+  --text-dim: #B7A99A;
 
   /* Signal colors */
-  --accent: #C5A7FF;
-  --accent-strong: #D9C5FF;
-  --accent-soft: rgb(197 167 255 / 12%);
-  --accent-line: rgb(197 167 255 / 45%);
-  --on-accent: #1C103A;
+  --accent: #F0A58B;
+  --accent-strong: #FFC2A7;
+  --accent-soft: rgb(240 165 139 / 13%);
+  --accent-line: rgb(240 165 139 / 43%);
+  --on-accent: #2E1B15;
   --amber: #FFD078;
   --amber-soft: rgb(255 208 120 / 12%);
   --red: #FF91A0;
   --red-soft: rgb(255 145 160 / 12%);
-  --blue: #70E4EF;
-  --blue-soft: rgb(112 228 239 / 12%);
-  --violet: #AEBBFF;
-  --violet-soft: rgb(174 187 255 / 12%);
-  --pink: #FF9ED6;
+  --blue: #9DC9DA;
+  --blue-soft: rgb(157 201 218 / 12%);
+  --violet: #CCB8E4;
+  --violet-soft: rgb(204 184 228 / 12%);
+  --pink: #EDAEB9;
 
   --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
   --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
@@ -62,65 +62,65 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #F8F5FF;
-  --bg-glow: rgb(163 110 246 / 19%);
-  --surface: #FFF;
-  --surface-2: #F1EAFC;
-  --surface-3: #E9DEF9;
-  --border: #DDD0F0;
-  --border-strong: #BDA8DA;
-  --grid-line: rgb(104 59 173 / 7%);
-  --text: #211338;
-  --text-muted: #514167;
-  --text-dim: #655577;
-  --accent: #6433BE;
-  --accent-strong: #5123A9;
-  --accent-soft: rgb(100 51 190 / 9%);
-  --accent-line: rgb(100 51 190 / 36%);
+  --bg: #F5F1E8;
+  --bg-glow: rgb(201 109 81 / 17%);
+  --surface: #FFFCF6;
+  --surface-2: #F0EBE1;
+  --surface-3: #E9E0D2;
+  --border: #DCD3C5;
+  --border-strong: #BFAF9C;
+  --grid-line: rgb(113 78 59 / 7%);
+  --text: #28221D;
+  --text-muted: #584D43;
+  --text-dim: #6C5F52;
+  --accent: #A3442E;
+  --accent-strong: #843521;
+  --accent-soft: rgb(163 68 46 / 9%);
+  --accent-line: rgb(163 68 46 / 37%);
   --on-accent: #FFF;
   --amber: #794A00;
   --amber-soft: rgb(121 74 0 / 9%);
   --red: #AA2943;
   --red-soft: rgb(170 41 67 / 9%);
-  --blue: #066679;
-  --blue-soft: rgb(6 102 121 / 9%);
-  --violet: #4747B6;
-  --violet-soft: rgb(71 71 182 / 9%);
-  --pink: #A62971;
-  --shadow-lg: 0 24px 60px -28px rgb(68 33 122 / 35%);
-  --shadow-md: 0 10px 30px -16px rgb(68 33 122 / 30%);
+  --blue: #27677A;
+  --blue-soft: rgb(39 103 122 / 9%);
+  --violet: #65498C;
+  --violet-soft: rgb(101 73 140 / 9%);
+  --pink: #943D56;
+  --shadow-lg: 0 24px 60px -28px rgb(68 45 31 / 33%);
+  --shadow-md: 0 10px 30px -16px rgb(68 45 31 / 28%);
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --bg: #F8F5FF;
-    --bg-glow: rgb(163 110 246 / 19%);
-    --surface: #FFF;
-    --surface-2: #F1EAFC;
-    --surface-3: #E9DEF9;
-    --border: #DDD0F0;
-    --border-strong: #BDA8DA;
-    --grid-line: rgb(104 59 173 / 7%);
-    --text: #211338;
-    --text-muted: #514167;
-    --text-dim: #655577;
-    --accent: #6433BE;
-    --accent-strong: #5123A9;
-    --accent-soft: rgb(100 51 190 / 9%);
-    --accent-line: rgb(100 51 190 / 36%);
+    --bg: #F5F1E8;
+    --bg-glow: rgb(201 109 81 / 17%);
+    --surface: #FFFCF6;
+    --surface-2: #F0EBE1;
+    --surface-3: #E9E0D2;
+    --border: #DCD3C5;
+    --border-strong: #BFAF9C;
+    --grid-line: rgb(113 78 59 / 7%);
+    --text: #28221D;
+    --text-muted: #584D43;
+    --text-dim: #6C5F52;
+    --accent: #A3442E;
+    --accent-strong: #843521;
+    --accent-soft: rgb(163 68 46 / 9%);
+    --accent-line: rgb(163 68 46 / 37%);
     --on-accent: #FFF;
     --amber: #794A00;
     --amber-soft: rgb(121 74 0 / 9%);
     --red: #AA2943;
     --red-soft: rgb(170 41 67 / 9%);
-    --blue: #066679;
-    --blue-soft: rgb(6 102 121 / 9%);
-    --violet: #4747B6;
-    --violet-soft: rgb(71 71 182 / 9%);
-    --pink: #A62971;
-    --shadow-lg: 0 24px 60px -28px rgb(68 33 122 / 35%);
-    --shadow-md: 0 10px 30px -16px rgb(68 33 122 / 30%);
+    --blue: #27677A;
+    --blue-soft: rgb(39 103 122 / 9%);
+    --violet: #65498C;
+    --violet-soft: rgb(101 73 140 / 9%);
+    --pink: #943D56;
+    --shadow-lg: 0 24px 60px -28px rgb(68 45 31 / 33%);
+    --shadow-md: 0 10px 30px -16px rgb(68 45 31 / 28%);
   }
 }
 

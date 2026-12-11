@@ -3,8 +3,8 @@
 .btn-theme span[hidden] { display: none; }
 .btn-theme:hover { border-color: var(--text); }
 .btn-theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-:root { --theme-picker-primary: #26246e; --theme-picker-on-primary: #fff; }
-:root[data-theme="dark"] { --theme-picker-primary: #e9e4ff; --theme-picker-on-primary: #12102a; }
+:root { --theme-picker-primary: #A3442E; --theme-picker-on-primary: #fff; }
+:root[data-theme="dark"] { --theme-picker-primary: #F0A58B; --theme-picker-on-primary: #2E1B15; }
 :root[data-palette="graphite"][data-theme="light"] { --theme-picker-primary: #111113; }
 :root[data-palette="graphite"][data-theme="dark"] { --theme-picker-primary: #f4f4f5; --theme-picker-on-primary: #141416; }
 :root[data-palette="forest"][data-theme="light"] { --theme-picker-primary: #365c2c; }
