@@ -313,11 +313,6 @@ main:focus { outline: none; }
   transition: background-color var(--dur), border-color var(--dur), color var(--dur);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .theme-transition #themeToggle:focus .icon { animation: theme-icon-in var(--dur-slow) var(--ease-out); }
-  @keyframes theme-icon-in { from { opacity: 0.6; transform: rotate(-28deg) scale(0.8); } }
-}
-
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

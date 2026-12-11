@@ -16,12 +16,13 @@
   <meta property="og:description" content="A free, open-source field guide to becoming a Forward Deployed Engineer: learning tracks, labs, a vetted library and interview playbooks.">
   <meta property="og:url" content="https://ankitparekh007.github.io/forward-deployed-engerring-learning/">
   <meta name="twitter:card" content="summary">
-  <script src="./src/theme-init.js"></script>
+  <script src="./src/theme-init.js?v=theme-picker"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles/main.css">
   <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/theme-picker.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,7 +39,7 @@
       <div class="header-right">
         <a class="xp-pill" href="#/journey" id="xpPill"><span class="sr-only">Your progress</span></a>
         <a class="icon-btn star" id="starBtn" href="https://github.com/AnkitParekh007/forward-deployed-engerring-learning" target="_blank" rel="noopener" aria-label="Star this project on GitHub"></a>
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme"></button>
+        <button class="btn-theme" id="themeToggle" data-site-theme type="button" aria-label="Theme settings"><span data-theme-icon="sun" hidden><svg width="17" height="17" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></span><span data-theme-icon="moon"><svg width="17" height="17" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg></span></button>
       </div>
     </div>
   </header>
@@ -59,6 +60,6 @@
   <nav class="tabbar" aria-label="Primary mobile" id="tabbar"></nav>
   <div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=theme-picker"></script>
 </body>
 </html>

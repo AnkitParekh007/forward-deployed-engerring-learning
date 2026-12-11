@@ -403,11 +403,6 @@ function renderChrome(path) {
     <span class="xp-pill-ring ring" style="width:28px;height:28px">${ring(prog.percent, 28, 4)}</span>
     <span class="xp-pill-label"><strong>${esc(rank.name)}</strong> · ${xp} XP</span>
     <span class="sr-only">${prog.percent}% of journey complete</span>`;
-
-  const isLight = effectiveTheme() === 'light';
-  const tt = document.getElementById('themeToggle');
-  tt.innerHTML = icon(isLight ? 'moon' : 'sun');
-  tt.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
 }
 
 function renderStaticChrome() {
@@ -443,12 +438,6 @@ function renderStaticChrome() {
         <span class="footer-links-inline"><a href="${REPO}" target="_blank" rel="noopener">${githubMark('icon-sm')} View source</a><a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a></span>
       </div>
     </div>`;
-}
-
-function effectiveTheme() {
-  const t = document.documentElement.dataset.theme;
-  if (t) return t;
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
 /* ==========================================================================
@@ -1898,15 +1887,6 @@ document.addEventListener('keydown', (e) => {
   if (n >= 1 && n <= q.options.length) { e.preventDefault(); ACTIONS.answer({ dataset: { q: q.id, score: q.options[n - 1].score } }); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); ACTIONS['quiz-next'](); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); ACTIONS['quiz-prev'](); }
-});
-
-document.getElementById('themeToggle').addEventListener('click', () => {
-  const next = effectiveTheme() === 'light' ? 'dark' : 'light';
-  document.documentElement.classList.add('theme-transition');
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('fde_theme', next); } catch { /* ignore */ }
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  renderChrome(parseHash().path);
 });
 
 window.addEventListener('hashchange', render);
