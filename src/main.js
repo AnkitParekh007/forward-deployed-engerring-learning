@@ -366,7 +366,7 @@ function playbookRound(co) {
 
 // Animate sections as they scroll into view. Runs only on route changes (in-place re-renders never
 // flicker), skips anything already on screen, and does nothing when the user prefers reduced motion.
-const REVEAL = '.card, .panel, .callout, .check, .station, .table-wrap, .steps, .timeline, .lab-tile';
+const REVEAL = '.card, .panel, .callout, .check, .station, .table-wrap, .steps, .timeline, .lab-tile, .track-card, .route-stop';
 let revealObserver = null;
 function revealOnScroll() {
   revealObserver?.disconnect();
@@ -390,7 +390,7 @@ function renderChrome(path) {
   const active = section === 'start' || section === 'orientation' ? 'journey' : section;
   const cur = (n) => (n.section === active ? 'aria-current="page"' : '');
 
-  document.getElementById('primaryNav').innerHTML = NAV.slice(1)
+  document.getElementById('primaryNav').innerHTML = NAV
     .map((n) => `<a class="nav-link" href="${n.href}" ${cur(n)}>${icon(n.icon, 'icon-sm')}<span>${n.label}</span></a>`).join('');
   document.getElementById('tabbar').innerHTML = NAV
     .map((n) => `<a href="${n.href}" ${cur(n)}>${icon(n.icon)}<span>${n.label}</span></a>`).join('');
@@ -471,9 +471,9 @@ function viewHome() {
   return {
     title: 'Zero to Forward Deployed',
     html: `
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
+    <section class="hero guide-hero">
+      <div class="container">
+        <div class="hero-copy">
           <span class="eyebrow eyebrow-accent"><span class="dot"></span>FDE from Scratch · the open field guide</span>
           <h1>Zero to <em>Forward Deployed.</em></h1>
           <p class="lead">A guided route from "what is an FDE?" to offer-ready. Orientation first, then a track built for your experience level, hands-on labs between stations, and company playbooks for the final loop.</p>
@@ -481,36 +481,38 @@ function viewHome() {
             <a class="btn btn-primary btn-lg" href="${started ? '#/journey' : '#/start'}">${started ? 'Continue my journey' : 'Start my journey'} ${icon('arrowRight')}</a>
             <a class="btn btn-secondary btn-lg" href="#/orientation">${icon('book')} Read the orientation</a>
           </div>
+        </div>
+        <div class="hero-overview">
           <div class="hero-meta">
             <span>${icon('route', 'icon-sm')} ${Object.keys(experienceLevels).length} experience tracks</span>
             <span>${icon('flask', 'icon-sm')} 7 hands-on labs</span>
             <span>${icon('library', 'icon-sm')} ${resources.length} vetted resources</span>
             <span>${icon('building', 'icon-sm')} ${companyPlaybooks.length} company playbooks</span>
           </div>
-        </div>
 
-        <div class="mission-card" aria-label="Your route preview">
-          <div class="mission-card-bar"><i></i><i></i><i></i><span>route.${esc(state.role)}</span><span class="live">${started ? 'in progress' : 'preview'}</span></div>
-          <div class="mission-card-body">
-            <div class="mini-route">
-              ${preview.map((s) => `
-                <div class="mini-stop ${s.status}">
-                  <span class="mini-dot">${s.status === 'done' ? icon('check', 'icon-sm') : s.n}</span>
-                  <span class="mini-stop-title">${esc(s.title)}</span>
-                  <span class="mini-stop-meta">${s.doneCount}/${s.total}</span>
-                </div>`).join('')}
-            </div>
-            <div class="mission-card-foot">
-              <span>TRACK <strong>${esc(role.experience)}</strong></span>
-              <span>PROGRESS <strong>${prog.percent}%</strong></span>
-              <span>XP <strong>${totalXP()}</strong></span>
+          <div class="mission-card" aria-label="Your route preview">
+            <div class="mission-card-bar"><span>route.${esc(state.role)}</span><span class="live">${started ? 'in progress' : 'preview'}</span></div>
+            <div class="mission-card-body">
+              <div class="mini-route">
+                ${preview.map((s) => `
+                  <div class="mini-stop ${s.status}">
+                    <span class="mini-dot">${s.status === 'done' ? icon('check', 'icon-sm') : s.n}</span>
+                    <span class="mini-stop-title">${esc(s.title)}</span>
+                    <span class="mini-stop-meta">${s.doneCount}/${s.total}</span>
+                  </div>`).join('')}
+              </div>
+              <div class="mission-card-foot">
+                <span>TRACK <strong>${esc(role.experience)}</strong></span>
+                <span>PROGRESS <strong>${prog.percent}%</strong></span>
+                <span>XP <strong>${totalXP()}</strong></span>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-route">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">// The route</span>
@@ -531,7 +533,7 @@ function viewHome() {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-capabilities">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">// What you'll be able to do</span>
@@ -548,7 +550,7 @@ function viewHome() {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-tracks">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">// Where are you starting from?</span>
@@ -567,7 +569,7 @@ function viewHome() {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-labs">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">// Between stations</span>
@@ -577,7 +579,7 @@ function viewHome() {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-projects">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">// Keep learning</span>
@@ -596,7 +598,7 @@ function viewHome() {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-support">
       <div class="container">
         <div class="support-card">
           <div>
