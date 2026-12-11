@@ -392,12 +392,19 @@ function revealOnScroll() {
 function renderChrome(path) {
   const section = path.split('/')[1] || '';
   const active = section === 'start' || section === 'orientation' ? 'journey' : section;
-  const cur = (n) => (n.section === active ? 'aria-current="page"' : '');
-
-  document.getElementById('primaryNav').innerHTML = NAV
-    .map((n) => `<a class="nav-link" href="${n.href}" ${cur(n)}>${icon(n.icon, 'icon-sm')}<span>${n.label}</span></a>`).join('');
-  document.getElementById('tabbar').innerHTML = NAV
-    .map((n) => `<a href="${n.href}" ${cur(n)}>${icon(n.icon)}<span>${n.label}</span></a>`).join('');
+  const nav = document.getElementById('primaryNav');
+  // Keep the links mounted so the active marker can glide between routes
+  // and XP refreshes do not remove keyboard focus from navigation.
+  if (!nav.childElementCount) {
+    nav.innerHTML = NAV.map((n) => `<a class="nav-link" href="${n.href}">${icon(n.icon, 'icon-sm')}<span>${n.label}</span></a>`).join('');
+  }
+  const activeIndex = NAV.findIndex((n) => n.section === active);
+  nav.style.setProperty('--nav-active', String(Math.max(0, activeIndex)));
+  nav.classList.toggle('has-active', activeIndex >= 0);
+  Array.from(nav.children).forEach((link, i) => {
+    if (i === activeIndex) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
 
   const xp = totalXP();
   const rank = rankFor(xp);
