@@ -751,6 +751,7 @@ export function renderPlaybookPipelineSvg(company, activeIdx = 0) {
   if (!stages.length) return '';
   const idx = Math.min(Math.max(0, Number(activeIdx) || 0), stages.length - 1);
   const cur = stages[idx];
+  const practice = Boolean(company.exercise);
   const color = esc(company.accentColor || 'var(--accent)');
   const xAt = (i) => round(stages.length > 1 ? 80 + (i * 600) / (stages.length - 1) : 380);
 
@@ -765,9 +766,13 @@ export function renderPlaybookPipelineSvg(company, activeIdx = 0) {
   }).join('');
 
   return card(`${name}`,
-    { eyebrow: 'Interactive interview loop', title: `${company.name} interview rounds`, text: 'Select a round to see what it tests.' },
+    {
+      eyebrow: practice ? 'Practice interview' : 'Interactive interview loop',
+      title: practice ? `${company.name} practice rounds` : `${company.name} interview rounds`,
+      text: practice ? 'Rehearse these original exercises. Ask the recruiter to confirm the actual hiring process.' : 'Select a round to see what it tests.'
+    },
     selector(name, 'Interview round', stages.map((s, i) => ({ id: `${company.id}:${i}`, label: `Round ${i + 1}` })), `${company.id}:${idx}`),
-    `<div class="dg-canvas"><svg class="interactive-svg" viewBox="0 0 760 120" role="img" aria-label="${stages.length} interview rounds at ${esc(company.name)}. Round ${idx + 1}, ${esc(cur.stage)}, is selected.">
+    `<div class="dg-canvas"><svg class="interactive-svg" viewBox="0 0 760 120" role="img" aria-label="${stages.length} ${practice ? 'practice rounds for' : 'interview rounds at'} ${esc(company.name)}. Round ${idx + 1}, ${esc(cur.stage)}, is selected.">
       <line x1="${xAt(0)}" y1="45" x2="${xAt(stages.length - 1)}" y2="45" class="dg-track"/>
       ${idx > 0 ? `<line x1="${xAt(0)}" y1="45" x2="${xAt(idx)}" y2="45" class="dg-track is-brand" style="--dg:${color}" pathLength="1"/>` : ''}
       ${nodes}

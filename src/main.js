@@ -1,6 +1,6 @@
 import { experienceLevels } from './data/roadmaps.js';
 import { diagnosticPillars, diagnosticQuestions, calculateDiagnosticResult } from './data/diagnostic.js';
-import { companyPlaybooks } from './data/companies.js';
+import { companyPlaybooks } from './data/companies.js?v=field-cases';
 import { simulations } from './data/simulations.js';
 import { caseStudies } from './data/caseStudies.js';
 import { questionBank } from './data/questionBank.js';
@@ -10,7 +10,7 @@ import { fieldGuides, GUIDES_BASE } from './data/guides.js';
 import { portfolioProjects, decompPhases, decompRubric, decompPrompts, storyPrompts, starFields } from './data/labs.js';
 import { esc, pad, pct, cleanTitle, todayKey, XP, rankFor, totalXP as totalXPFor, SIM_START, gradeFor, simScore, applyImpact, fmtClock, phaseAt as phaseAtFor } from './lib/core.js';
 import { practiceFor, topicsFor, learnFor as learnForProgress, projectFor as projectForProgress, projectDone as projectDoneFor, topicById, resById } from './lib/journey.js';
-import { LESSON_DIAGRAMS, renderDeploymentPipelineSvg, renderJourneyTransitSvg, renderSimulatorArchitectureSvg, renderCaseArchitectureSvg, renderPlaybookPipelineSvg } from './lib/diagrams.js';
+import { LESSON_DIAGRAMS, renderDeploymentPipelineSvg, renderJourneyTransitSvg, renderSimulatorArchitectureSvg, renderCaseArchitectureSvg, renderPlaybookPipelineSvg } from './lib/diagrams.js?v=field-cases';
 
 /* ==========================================================================
    0. EXTERNAL LINKS
@@ -1268,14 +1268,14 @@ function viewPlaybooks([companyId]) {
     return {
       title: 'Company playbooks',
       html: `<div class="container">
-        <header class="page-head"><div><span class="eyebrow eyebrow-accent"><span class="dot"></span>Playbooks</span><h1>Company interview playbooks</h1><p class="lead">How each team runs its loop, the decomp formula they reward, and the red flags that end interviews early. Set one as your target to shape your final station.</p></div></header>
+        <header class="page-head"><div><span class="eyebrow eyebrow-accent"><span class="dot"></span>Playbooks</span><h1>Company interview playbooks</h1><p class="lead">Explore public deployment cases, hands-on exercises, and company-specific interview practice. Set one as your target to shape your final station.</p></div></header>
         <div class="company-grid">
           ${companyPlaybooks.map((c) => `
             <a class="card card-link company-card" href="#/playbooks/${c.id}">
               <div class="spread"><span class="company-logo" style="background:${esc(c.accentColor)}">${esc(c.logoBadge)}</span>${state.target === c.id ? `<span class="target">${icon('target', 'icon-sm')} Your target</span>` : ''}</div>
               <h3>${esc(c.name)}</h3>
               <p>${esc(c.tagline)}</p>
-              <div class="lab-tile-foot"><span>${c.interviewStages.length} stages</span><span class="go">Open ${icon('arrowRight', 'icon-sm')}</span></div>
+              <div class="lab-tile-foot"><span>${c.exercise ? 'Field case · Hands-on exercise' : `${c.interviewStages.length} stages`}</span><span class="go">Open ${icon('arrowRight', 'icon-sm')}</span></div>
             </a>`).join('')}
         </div>
       </div>`
@@ -1300,10 +1300,11 @@ function viewPlaybooks([companyId]) {
         <div class="panel"><div class="panel-title">Compensation</div><p>${esc(co.compensationTier)}</p></div>
         <div class="panel"><div class="panel-title">Products you'll deploy</div><div class="chip-row">${co.products.map((p) => `<span class="chip">${esc(p)}</span>`).join('')}</div></div>
       </div>
+      ${co.exercise ? renderFieldCase(co) : ''}
       ${renderPlaybookPipelineSvg(co, playbookRound(co))}
       <div class="pb-grid mt-24">
         <section class="panel">
-          <div class="panel-title">The loop</div>
+          <div class="panel-title">${co.exercise ? 'Practice interview plan' : 'The loop'}</div>
           <ol>
             ${co.interviewStages.map((s, i) => `<li class="loop-step"><span class="step-n">${pad(i + 1)}</span><div><strong>${esc(s.stage)}</strong><p>${esc(s.details)}</p></div></li>`).join('')}
           </ol>
@@ -1317,6 +1318,31 @@ function viewPlaybooks([companyId]) {
       </div>
     </div>`
   };
+}
+
+function renderFieldCase(company) {
+  const exercise = company.exercise;
+  return `<div class="grid-2 mt-24">
+    <section class="panel">
+      <h2 class="panel-title">Documented deployment</h2>
+      <p>${esc(company.publicCase)}</p>
+      <h3 class="panel-title mt-24">Sources and code</h3>
+      <ul class="plain-list good">${company.sources.map(source => `
+        <li>${icon('external', 'icon-sm')}<span><strong>${esc(source.kind)}</strong> ·
+          <a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.label)}</a></span></li>`).join('')}
+      </ul>
+    </section>
+    <section class="panel">
+      <div class="panel-title">Original practice exercise</div>
+      <h2>${esc(exercise.title)}</h2>
+      <p class="mt-8">${esc(exercise.briefing)}</p>
+      <p class="mt-16"><strong>Deliverable</strong> · ${esc(exercise.deliverable)}</p>
+      <h3 class="panel-title mt-24">Field runbook</h3>
+      <ol>${exercise.runbook.map((step, index) => `<li class="loop-step"><span class="step-n">${pad(index + 1)}</span><p>${esc(step)}</p></li>`).join('')}</ol>
+      <h3 class="panel-title mt-24">Acceptance criteria</h3>
+      <ul class="plain-list good">${exercise.acceptance.map(rule => `<li>${icon('check', 'icon-sm')}<span>${esc(rule)}</span></li>`).join('')}</ul>
+    </section>
+  </div>`;
 }
 
 /* ---------- Library ---------- */

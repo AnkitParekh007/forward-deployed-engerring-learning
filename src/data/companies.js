@@ -3,6 +3,8 @@
 // candidates commonly report, not an official or guaranteed process.
 // Sample questions are original practice prompts, not real interview questions.
 
+import { fieldPlaybooks } from "./field-playbooks.js";
+
 export const companyPlaybooks = [
   {
     id: "palantir",
@@ -349,5 +351,6 @@ export const companyPlaybooks = [
         tip: "Query account usage views to break spend down by warehouse, user and query pattern. Look for warehouses that never suspend, repeated full scans, runaway tasks or retries, then set resource monitors and alerts."
       }
     ]
-  }
+  },
+  ...fieldPlaybooks
 ];
