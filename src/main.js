@@ -79,6 +79,7 @@ const state = {
   libTopic: 'all',
   libLevel: 'all',
   libFree: false,
+  libUnread: false,
   libSearch: '',
   drillLevel: 'all',
   drillTimer: null,                          // { promptId, startedAt, elapsedBefore, running }
@@ -1393,43 +1394,64 @@ const LEVEL_HELP = { Start: 'from zero', Core: 'job-ready', Deep: 'senior+' };
 function viewLibrary(_, params) {
   const t = params.get('t');
   if (t !== null) state.libTopic = topicById[t] ? t : 'all';
-  const readCount = resources.filter((r) => state.readRes[r.id]).length;
   const freeCount = resources.filter((r) => r.free).length;
+  const start = fieldGuides.find((g) => g.start);
+  const topics = [{ id: 'all', name: 'All skills' }, ...resourceTopics];
 
   return {
     title: 'Library',
-    html: `<div class="container">
-      <header class="page-head"><div><span class="eyebrow eyebrow-accent"><span class="dot"></span>Library</span><h1>Learn from the best sources</h1>
-        <p class="lead">${resources.length} hand-picked docs, books, courses and tools, ${freeCount} of them free. Filter by skill and level — <strong>Start</strong> assumes nothing, <strong>Core</strong> is job-ready, <strong>Deep</strong> is for senior loops.</p>
-        <p class="mt-8">New to all of this? Read <a href="${GUIDES_BASE}${fieldGuides.find((g) => g.start).file}" target="_blank" rel="noopener">Start here: zero to FDE</a> first, then the <a href="#field-guides">field guides</a> below.</p></div>
-        <div class="panel lib-stat"><div class="panel-title">Your reading</div><div class="score-big" style="font-size:40px">${readCount}<small>/${resources.length}</small></div></div></header>
-      <div class="toolbar">
-        <label class="search"><span class="sr-only">Search the library</span>${icon('search')}<input type="search" id="libSearch" placeholder="Search titles and topics…" value="${esc(state.libSearch)}" data-key="libsearch" autocomplete="off"></label>
-        <div class="filters" role="group" aria-label="Filter by skill">
-          <button class="filter" type="button" data-action="lib-topic" data-topic="all" aria-pressed="${state.libTopic === 'all'}" data-key="lt-all">All skills</button>
-          ${resourceTopics.map((tp) => `<button class="filter" type="button" data-action="lib-topic" data-topic="${tp.id}" aria-pressed="${state.libTopic === tp.id}" data-key="lt-${tp.id}">${esc(tp.name)}</button>`).join('')}
-        </div>
-        <div class="filters" role="group" aria-label="Filter by level">
-          <button class="filter" type="button" data-action="lib-level" data-level="all" aria-pressed="${state.libLevel === 'all'}" data-key="ll-all">Any level</button>
-          ${LEVELS.map((l) => `<button class="filter" type="button" data-action="lib-level" data-level="${l}" aria-pressed="${state.libLevel === l}" data-key="ll-${l}">${l} · ${LEVEL_HELP[l]}</button>`).join('')}
-          <button class="filter" type="button" data-action="lib-free" aria-pressed="${state.libFree}" data-key="lib-free">Free only</button>
-        </div>
+    html: `<div class="container knowledge-desk">
+      <header class="kd-masthead"><div><span class="eyebrow eyebrow-accent">Library / Curated knowledge</span><h1>Learn from the best sources</h1>
+        <p class="lead">${resources.length} hand-picked docs, books, courses and tools, ${freeCount} of them free. Filter by skill and level — <strong>Start</strong> assumes nothing, <strong>Core</strong> is job-ready, <strong>Deep</strong> is for senior loops.</p></div>
+        <div class="kd-stats"><div><strong>${resources.length}</strong><span>Resources</span></div><div><strong>${freeCount}</strong><span>Free</span></div><div><strong>${fieldGuides.length}</strong><span>Field guides</span></div></div>
+      </header>
+      <div class="kd-tools">
+        <label class="search kd-search"><span class="sr-only">Search the library</span>${icon('search')}<input type="search" id="libSearch" placeholder="Search titles and topics…" value="${esc(state.libSearch)}" data-key="libsearch" autocomplete="off"></label>
+        <label class="kd-level"><span class="sr-only">Filter by level</span><select id="libLevel" data-key="liblevel" aria-label="Filter by level">
+          <option value="all" ${state.libLevel === 'all' ? 'selected' : ''}>Any level</option>
+          ${LEVELS.map((l) => `<option value="${esc(l)}" ${state.libLevel === l ? 'selected' : ''}>${esc(l)} · ${esc(LEVEL_HELP[l])}</option>`).join('')}
+        </select></label>
+        <button class="kd-toggle" type="button" data-action="lib-free" aria-pressed="${state.libFree}" data-key="lib-free"><span class="kd-tick">${icon('check', 'icon-sm')}</span>Free only</button>
+        <button class="kd-toggle" type="button" data-action="lib-unread" aria-pressed="${state.libUnread}" data-key="lib-unread"><span class="kd-tick">${icon('check', 'icon-sm')}</span>Unread only</button>
       </div>
-      <div id="libList">${libraryListHtml()}</div>
-      ${fieldGuidesHtml()}
+      <div class="kd-workspace">
+        <aside class="kd-sidebar" aria-label="Library navigation">
+          <div class="kd-sidebar-label">Browse by skill</div>
+          <div class="kd-topics" role="group" aria-label="Filter by skill">
+            ${topics.map((tp) => `<button class="filter kd-topic" type="button" data-action="lib-topic" data-topic="${esc(tp.id)}" aria-pressed="${state.libTopic === tp.id}" data-key="lt-${esc(tp.id)}"><span>${esc(tp.name)}</span><small>${tp.id === 'all' ? resources.length : resources.filter((r) => r.topic === tp.id).length}</small></button>`).join('')}
+          </div>
+          <div id="kdReading">${knowledgeReadingHtml()}</div>
+          <button type="button" class="kd-guide-jump" data-action="lib-guides" data-key="lib-guides"><span>Field guides</span><small>${fieldGuides.length} ${icon('arrowRight', 'icon-sm')}</small></button>
+        </aside>
+        <section class="kd-main" aria-label="Learning resources">
+          <article class="kd-feature"><div><span class="eyebrow eyebrow-accent">Start here / Field guide</span><h2>${esc(start.title)}</h2><p>${esc(start.summary)}</p></div><a href="${GUIDES_BASE}${esc(start.file)}" target="_blank" rel="noopener">Open guide ${icon('external', 'icon-sm')}<span class="sr-only"> (opens in a new tab)</span></a></article>
+          <div id="libList">${libraryListHtml()}</div>
+          ${fieldGuidesHtml()}
+        </section>
+      </div>
     </div>`,
     after() {
       document.getElementById('libSearch')?.addEventListener('input', (e) => {
         state.libSearch = e.target.value;
         document.getElementById('libList').innerHTML = libraryListHtml();
       });
+      document.getElementById('libLevel')?.addEventListener('change', (e) => {
+        state.libLevel = e.target.value;
+        document.getElementById('libList').innerHTML = libraryListHtml();
+      });
     }
   };
 }
 
+function knowledgeReadingHtml() {
+  const readCount = resources.filter((r) => state.readRes[r.id]).length;
+  const percent = resources.length ? Math.round(readCount / resources.length * 100) : 0;
+  return `<div class="kd-reading"><div class="kd-reading-top"><strong>Your reading</strong><span>${readCount}/${resources.length}</span></div><div class="kd-progress" role="progressbar" aria-label="Resources completed" aria-valuemin="0" aria-valuemax="${resources.length}" aria-valuenow="${readCount}"><span style="width:${percent}%"></span></div><small>${percent}% complete</small></div>`;
+}
+
 function fieldGuidesHtml() {
   return `<section class="lib-group lib-guides" id="field-guides" aria-labelledby="field-guides-title">
-      <h2 class="lib-group-title" id="field-guides-title">Field guides <span class="dim mono">${fieldGuides.length}</span></h2>
+      <h2 class="lib-group-title" id="field-guides-title" tabindex="-1">Field guides <span class="dim mono">${fieldGuides.length}</span></h2>
       <p class="lead">Long-form manuals that go deeper than any single link: worked examples, templates, checklists and exercises.</p>
       <div class="lib-grid">
         ${fieldGuides.map((g) => `
@@ -1448,21 +1470,26 @@ function libraryListHtml() {
     (state.libTopic === 'all' || r.topic === state.libTopic) &&
     (state.libLevel === 'all' || r.level === state.libLevel) &&
     (!state.libFree || r.free) &&
+    (!state.libUnread || !state.readRes[r.id]) &&
     (!term || `${r.title} ${r.why} ${topicById[r.topic].name} ${r.type}`.toLowerCase().includes(term)));
-  if (!list.length) return `<div class="empty card">${icon('search', 'icon-lg')}<p class="mt-8">Nothing matches those filters.</p></div>`;
+  const heading = `<div class="kd-list-head"><h2>${esc(topicById[state.libTopic]?.name || 'All resources')}</h2><span role="status">${list.length} ${list.length === 1 ? 'result' : 'results'}</span></div>`;
+  if (!list.length) return `${heading}<div class="empty kd-empty">${icon('search', 'icon-lg')}<p class="mt-8">Nothing matches those filters.</p><button class="btn btn-secondary btn-sm mt-8" type="button" data-action="lib-clear">Clear filters</button></div>`;
 
   const groups = resourceTopics.map((tp) => [tp, list.filter((r) => r.topic === tp.id)]).filter(([, rs]) => rs.length);
-  return groups.map(([tp, rs]) => `
-    <section class="lib-group">
-      <h2 class="lib-group-title">${esc(tp.name)} <span class="dim mono">${rs.length}</span></h2>
-      <div class="lib-grid">
+  return heading + groups.map(([tp, rs]) => `
+    <section class="kd-group">
+      <h3 class="kd-group-title">${esc(tp.name)} / ${rs.length}</h3>
+      <div class="kd-records">
         ${rs.map((r) => `
-          <article class="card lib-card ${state.readRes[r.id] ? 'is-read' : ''}">
-            <div class="chip-row"><span class="chip chip-mono">${esc(r.type)}</span><span class="chip ${r.level === 'Start' ? 'chip-accent' : r.level === 'Core' ? 'chip-blue' : 'chip-violet'}">${esc(r.level)}</span>${r.free ? '<span class="chip">Free</span>' : '<span class="chip">Paid</span>'}</div>
-            <h3><a href="${r.url}" target="_blank" rel="noopener">${esc(r.title)} ${icon('external', 'icon-sm')}<span class="sr-only">(opens in a new tab)</span></a></h3>
-            <p>${esc(r.why)}</p>
-            <div class="lab-tile-foot"><span>${esc(new URL(r.url).hostname.replace(/^www\./, ''))}</span>
-              <button class="btn btn-sm ${state.readRes[r.id] ? 'btn-secondary' : 'btn-ghost'}" type="button" data-action="toggle-resource" data-id="${r.id}" data-key="res-${r.id}" aria-pressed="${!!state.readRes[r.id]}">${icon('check', 'icon-sm')} ${state.readRes[r.id] ? 'Done' : 'Mark done'}</button></div>
+          <article class="kd-record ${state.readRes[r.id] ? 'is-read' : ''}">
+            <span class="kd-type" aria-hidden="true">${esc(r.type.slice(0, 3).toUpperCase())}</span>
+            <div class="kd-record-content">
+              <div class="chip-row"><span class="chip chip-mono">${esc(r.type)}</span><span class="chip ${r.level === 'Start' ? 'chip-accent' : r.level === 'Core' ? 'chip-blue' : 'chip-violet'}">${esc(r.level)}</span>${r.free ? '<span class="chip">Free</span>' : '<span class="chip">Paid</span>'}</div>
+              <h4><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} ${icon('external', 'icon-sm')}<span class="sr-only">(opens in a new tab)</span></a></h4>
+              <p>${esc(r.why)}</p>
+              <span class="kd-host">${esc(new URL(r.url).hostname.replace(/^www\./, ''))}</span>
+            </div>
+            <button class="btn btn-sm btn-secondary kd-done" type="button" data-action="toggle-resource" data-id="${esc(r.id)}" data-key="res-${esc(r.id)}" aria-pressed="${!!state.readRes[r.id]}" aria-label="${state.readRes[r.id] ? 'Mark unread' : 'Mark done'}: ${esc(r.title)}">${state.readRes[r.id] ? `${icon('check', 'icon-sm')} Done` : 'Mark done'}</button>
           </article>`).join('')}
       </div>
     </section>`).join('');
@@ -1826,12 +1853,21 @@ const ACTIONS = {
   'lib-topic'(el) { state.libTopic = el.dataset.topic; history.replaceState(null, '', '#/library'); rerender(); },
   'lib-level'(el) { state.libLevel = el.dataset.level; rerender(); },
   'lib-free'() { state.libFree = !state.libFree; rerender(); },
+  'lib-unread'() { state.libUnread = !state.libUnread; rerender(); },
+  'lib-clear'() {
+    state.libSearch = ''; state.libTopic = 'all'; state.libLevel = 'all'; state.libFree = false; state.libUnread = false;
+    history.replaceState(null, '', '#/library'); rerender(); document.getElementById('libSearch')?.focus({ preventScroll: true });
+  },
+  'lib-guides'() { document.getElementById('field-guides-title')?.focus({ preventScroll: true }); document.getElementById('field-guides')?.scrollIntoView({ block: 'start' }); },
   'toggle-resource'(el) {
     flag('readRes', 'fde_resources', el.dataset.id, XP.resource, 'Resource done');
     if (document.getElementById('libList')) {
       document.getElementById('libList').innerHTML = libraryListHtml();
+      const reading = document.getElementById('kdReading');
+      if (reading) reading.innerHTML = knowledgeReadingHtml();
       renderChrome(parseHash().path);
-      app.querySelector(`[data-key="res-${el.dataset.id}"]`)?.focus({ preventScroll: true });
+      const next = app.querySelector(`[data-key="res-${el.dataset.id}"]`) || app.querySelector('.kd-done') || document.getElementById('libSearch');
+      next?.focus({ preventScroll: true });
     } else rerender();
   },
   'drill-level'(el) { state.drillLevel = el.dataset.level; rerender(); },
