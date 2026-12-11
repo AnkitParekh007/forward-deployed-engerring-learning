@@ -473,41 +473,41 @@ function viewHome() {
     html: `
     <section class="hero guide-hero">
       <div class="container">
-        <div class="hero-copy">
-          <span class="eyebrow eyebrow-accent"><span class="dot"></span>FDE from Scratch · the open field guide</span>
-          <h1>Zero to <em>Forward Deployed.</em></h1>
-          <p class="lead">A guided route from "what is an FDE?" to offer-ready. Orientation first, then a track built for your experience level, hands-on labs between stations, and company playbooks for the final loop.</p>
-          <div class="btn-row">
-            <a class="btn btn-primary btn-lg" href="${started ? '#/journey' : '#/start'}">${started ? 'Continue my journey' : 'Start my journey'} ${icon('arrowRight')}</a>
-            <a class="btn btn-secondary btn-lg" href="#/orientation">${icon('book')} Read the orientation</a>
-          </div>
-        </div>
-        <div class="hero-overview">
-          <div class="hero-meta">
-            <span>${icon('route', 'icon-sm')} ${Object.keys(experienceLevels).length} experience tracks</span>
-            <span>${icon('flask', 'icon-sm')} 7 hands-on labs</span>
-            <span>${icon('library', 'icon-sm')} ${resources.length} vetted resources</span>
-            <span>${icon('building', 'icon-sm')} ${companyPlaybooks.length} company playbooks</span>
-          </div>
-
-          <div class="mission-card" aria-label="Your route preview">
-            <div class="mission-card-bar"><span>route.${esc(state.role)}</span><span class="live">${started ? 'in progress' : 'preview'}</span></div>
-            <div class="mission-card-body">
-              <div class="mini-route">
-                ${preview.map((s) => `
-                  <div class="mini-stop ${s.status}">
-                    <span class="mini-dot">${s.status === 'done' ? icon('check', 'icon-sm') : s.n}</span>
-                    <span class="mini-stop-title">${esc(s.title)}</span>
-                    <span class="mini-stop-meta">${s.doneCount}/${s.total}</span>
-                  </div>`).join('')}
-              </div>
-              <div class="mission-card-foot">
-                <span>TRACK <strong>${esc(role.experience)}</strong></span>
-                <span>PROGRESS <strong>${prog.percent}%</strong></span>
-                <span>XP <strong>${totalXP()}</strong></span>
-              </div>
+        <div class="hero-notebook">
+          <div class="hero-copy">
+            <span class="eyebrow eyebrow-accent"><span class="dot"></span>FDE from Scratch · the open field guide</span>
+            <h1>Zero to <em>Forward Deployed.</em></h1>
+            <p class="lead">A guided route from "what is an FDE?" to offer-ready. Orientation first, then a track built for your experience level, hands-on labs between stations, and company playbooks for the final loop.</p>
+            <div class="btn-row">
+              <a class="btn btn-primary btn-lg" href="${started ? '#/journey' : '#/start'}">${started ? 'Continue my journey' : 'Start my journey'} ${icon('arrowRight')}</a>
+              <a class="btn btn-secondary btn-lg" href="#/orientation">${icon('book')} Read the orientation</a>
+            </div>
+            <div class="hero-meta">
+              <span>${icon('route', 'icon-sm')} ${Object.keys(experienceLevels).length} experience tracks</span>
+              <span>${icon('flask', 'icon-sm')} 7 hands-on labs</span>
+              <span>${icon('library', 'icon-sm')} ${resources.length} vetted resources</span>
+              <span>${icon('building', 'icon-sm')} ${companyPlaybooks.length} company playbooks</span>
             </div>
           </div>
+
+          <section class="notebook-route" aria-label="Your route preview">
+            <header class="notebook-route-bar">
+              <span>route.${esc(state.role)}</span><span class="notebook-status">${started ? 'in progress' : 'preview'}</span>
+            </header>
+            <ol class="notebook-stops" role="list">
+              ${preview.map((s, i) => `
+                <li class="notebook-stop ${s.status}" style="--station-order:${i}" ${s.status === 'current' ? 'aria-current="step"' : ''}>
+                  <span class="notebook-node" aria-hidden="true">${s.status === 'done' ? icon('check', 'icon-sm') : s.n}</span>
+                  <span class="notebook-stop-title">${esc(s.title)}</span>
+                  <span class="notebook-count">${s.doneCount}/${s.total}</span>
+                </li>`).join('')}
+            </ol>
+            <footer class="notebook-route-foot">
+              <span>TRACK <strong>${esc(role.experience)}</strong></span>
+              <span>PROGRESS <strong>${prog.percent}%</strong></span>
+              <span>XP <strong>${totalXP()}</strong></span>
+            </footer>
+          </section>
         </div>
       </div>
     </section>
