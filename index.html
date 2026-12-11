@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="./styles/field-workspace.css?v=1">
   <link rel="stylesheet" href="./styles/playbooks-field-desk.css?v=1">
   <link rel="stylesheet" href="./styles/library-knowledge-desk.css?v=1">
+  <link rel="stylesheet" href="./styles/top-navigation.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,6 +39,8 @@
         <span class="brand-name">FDE from Scratch <span>/ field guide</span></span>
       </a>
 
+      <nav class="nav top-nav" aria-label="Primary" id="primaryNav"></nav>
+
       <div class="header-right">
         <a class="xp-pill" href="#/journey" id="xpPill"><span class="sr-only">Your progress</span></a>
         <a class="icon-btn star" id="starBtn" href="https://github.com/AnkitParekh007/forward-deployed-engerring-learning" target="_blank" rel="noopener" aria-label="Star this project on GitHub"></a>
@@ -45,8 +48,6 @@
       </div>
     </div>
   </header>
-
-  <nav class="nav guide-rail" aria-label="Primary" id="primaryNav"></nav>
 
   <main id="main" tabindex="-1">
     <div id="app">
@@ -61,9 +62,8 @@
 
   <footer class="footer" id="footer"></footer>
 
-  <nav class="tabbar" aria-label="Primary mobile" id="tabbar"></nav>
   <div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./src/main.js?v=knowledge-desk"></script>
+  <script type="module" src="./src/main.js?v=top-navigation"></script>
 </body>
 </html>
