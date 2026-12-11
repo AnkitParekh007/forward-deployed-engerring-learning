@@ -349,11 +349,10 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .view .hero-copy > :is(.eyebrow, h1, .lead, .btn-row),
+  .view .hero-copy > :is(.eyebrow, .lead, .btn-row),
   .view .notebook-stop {
     animation: guide-enter 500ms var(--ease-out) backwards;
   }
-  .view .hero-copy h1 { animation-delay: 35ms; }
   .view .hero-copy .lead { animation-delay: 75ms; }
   .view .hero-copy .btn-row { animation-delay: 115ms; }
   .view .notebook-stop { animation-delay: calc(var(--station-order) * 45ms); }
@@ -365,6 +364,51 @@ body {
   :is(.lab-tile, .project-card):is(:hover, :focus-visible) .go .icon { translate: 3px; }
   .guide-rail .nav-link .icon { transition: translate var(--dur) var(--ease-out); }
   .guide-rail .nav-link:is(:hover, :focus-visible) .icon { translate: 2px; }
+
+  .view .hero-type {
+    --type-start: 140ms;
+    --type-step: 48ms;
+  }
+
+  .view .hero-type-letter {
+    --letter-start: calc(var(--type-start) + var(--letter-index) * var(--type-step));
+    position: relative;
+    animation: hero-type-letter 1ms step-start var(--letter-start) both;
+  }
+
+  .view .hero-type-letter::after {
+    position: absolute;
+    inset-inline-end: -.08em;
+    inset-block-start: .18em;
+    width: max(2px, .035em);
+    height: .96em;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    content: "";
+    animation: hero-type-caret var(--type-step) step-end var(--letter-start);
+  }
+
+  .view .hero-type > em .hero-type-letter:last-child::after {
+    inset-inline-end: -.12em;
+    animation: hero-type-caret-out 640ms ease-out var(--letter-start);
+  }
+
+  @keyframes hero-type-letter {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+  }
+
+  @keyframes hero-type-caret {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes hero-type-caret-out {
+    0%, 65% { opacity: 1; }
+    100% { opacity: 0; }
+  }
 
   @keyframes guide-enter {
     from { opacity: .45; transform: translateY(11px); }

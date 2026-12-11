@@ -445,6 +445,13 @@ function renderStaticChrome() {
    ========================================================================== */
 
 /* ---------- Home ---------- */
+function typeHeadline(prefix, accent) {
+  const letters = (text, offset = 0) => Array.from(text, (letter, i) =>
+    `<span class="hero-type-letter" style="--letter-index:${offset + i}">${esc(letter)}</span>`
+  ).join('');
+  return `<h1 class="hero-type" aria-label="${esc(prefix + accent)}"><span aria-hidden="true">${letters(prefix)}</span><em aria-hidden="true">${letters(accent, prefix.length)}</em></h1>`;
+}
+
 function viewHome() {
   const prog = journeyProgress();
   const role = experienceLevels[state.role];
@@ -476,7 +483,7 @@ function viewHome() {
         <div class="hero-notebook">
           <div class="hero-copy">
             <span class="eyebrow eyebrow-accent"><span class="dot"></span>FDE from Scratch · the open field guide</span>
-            <h1>Zero to <em>Forward Deployed.</em></h1>
+            ${typeHeadline('Zero to ', 'Forward Deployed.')}
             <p class="lead">A guided route from "what is an FDE?" to offer-ready. Orientation first, then a track built for your experience level, hands-on labs between stations, and company playbooks for the final loop.</p>
             <div class="btn-row">
               <a class="btn btn-primary btn-lg" href="${started ? '#/journey' : '#/start'}">${started ? 'Continue my journey' : 'Start my journey'} ${icon('arrowRight')}</a>
