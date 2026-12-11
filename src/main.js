@@ -89,6 +89,9 @@ const state = {
   sim: null,
   qSearch: '',
   qCat: 'All',
+  pbSearch: '',
+  pbFilter: 'all',
+  pbSelected: null,
   diagrams: {}                               // { diagramName: selected value }
 };
 
@@ -1262,25 +1265,63 @@ function questionListHtml() {
 }
 
 /* ---------- Playbooks ---------- */
+function fieldDeskHtml() {
+  const term = state.pbSearch.trim().toLowerCase();
+  const list = companyPlaybooks.filter((c) =>
+    (state.pbFilter === 'all' || (state.pbFilter === 'case') === !!c.exercise) &&
+    `${c.name} ${c.roleName} ${c.tagline} ${c.exercise?.title || ''}`.toLowerCase().includes(term));
+  const selected = list.find((c) => c.id === state.pbSelected) || list.find((c) => c.id === state.target) || list[0];
+  if (!selected) return '<div id="fieldDesk" class="empty pb-empty" role="status">No matching playbooks. Try a different search or filter.</div>';
+  state.pbSelected = selected.id;
+  const logo = (c) => `<span class="company-logo" style="background:${esc(c.accentColor)}">${esc(c.logoBadge)}</span>`;
+  const groups = [['Interview practice', list.filter((c) => !c.exercise)], ['Field cases', list.filter((c) => c.exercise)]];
+  const isTarget = state.target === selected.id;
+  return `<div id="fieldDesk" class="pb-workspace">
+    <div class="pb-directory" aria-label="Choose a playbook" role="group">
+      ${groups.filter(([, items]) => items.length).map(([label, items]) => `
+        <div class="pb-directory-label">${label} / ${items.length}</div>
+        ${items.map((c) => `<button type="button" class="pb-entry" data-action="pb-select" data-id="${esc(c.id)}" data-key="pb-select-${esc(c.id)}" aria-pressed="${c.id === selected.id}" aria-controls="pbDossier">
+          ${logo(c)}<span class="pb-entry-text"><strong>${esc(c.name)}</strong><small>${c.exercise ? 'Field case · Hands-on exercise' : `${c.interviewStages.length} stages`}</small>${state.target === c.id ? '<span class="pb-target-mark">Your target</span>' : ''}</span>
+          ${icon(c.id === selected.id ? 'arrowRight' : 'chevronRight', 'icon-sm')}
+        </button>`).join('')}`).join('')}
+    </div>
+    <section class="pb-dossier" id="pbDossier" aria-labelledby="pbSelectedTitle">
+      <div class="pb-dossier-top">${logo(selected)}<span class="pb-format">${selected.exercise ? 'Field case' : 'Interview practice'}</span>${isTarget ? '<span class="pb-target-mark">Your target</span>' : ''}</div>
+      <h2 id="pbSelectedTitle">${esc(selected.name)}</h2>
+      <p class="pb-role">${esc(selected.roleName)}</p>
+      <p class="pb-description">${esc(selected.tagline)}</p>
+      ${selected.exercise ? `<div class="pb-exercise"><span class="eyebrow eyebrow-accent">Hands-on exercise</span><h3>${esc(selected.exercise.title)}</h3></div>` : ''}
+      <div class="pb-section-label"><h3>${selected.exercise ? 'Practice interview plan' : 'The loop'}</h3><span>${selected.interviewStages.length} stages</span></div>
+      <ol class="pb-stages">${selected.interviewStages.map((s, i) => `<li><span class="pb-stage-number">${pad(i + 1)}</span><span>${esc(s.stage)}</span></li>`).join('')}</ol>
+      <div class="pb-actions">
+        <a class="btn btn-primary" href="#/playbooks/${esc(selected.id)}">Open playbook ${icon('arrowRight', 'icon-sm')}</a>
+        <button class="btn btn-secondary" type="button" data-action="set-target" data-id="${esc(selected.id)}" data-key="set-target" aria-pressed="${isTarget}">${icon('target', 'icon-sm')} ${isTarget ? 'Your target' : 'Set as my target'}</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+function fieldDeskPage() {
+  const cases = companyPlaybooks.filter((c) => c.exercise).length;
+  const filters = [['all', `All ${companyPlaybooks.length}`], ['interview', `Interview practice ${companyPlaybooks.length - cases}`], ['case', `Field cases ${cases}`]];
+  return {
+    title: 'Company playbooks',
+    html: `<div class="container pb-field-desk">
+      <header class="pb-masthead"><div><span class="eyebrow eyebrow-accent">Playbooks</span><h1>Company interview playbooks</h1><p class="lead">Explore public deployment cases, hands-on exercises, and company-specific interview practice. Set one as your target to shape your final station.</p></div>
+        <div class="pb-stats"><div><strong>${pad(companyPlaybooks.length)}</strong><span>Playbooks</span></div><div><strong>${pad(cases)}</strong><span>Field cases</span></div></div>
+      </header>
+      <div class="pb-tools">
+        <div class="pb-filters" role="group" aria-label="Filter playbooks">${filters.map(([value, label]) => `<button type="button" class="filter" data-action="pb-filter" data-filter="${value}" data-key="pb-filter-${value}" aria-pressed="${state.pbFilter === value}">${label}</button>`).join('')}</div>
+        <label class="search pb-search">${icon('search', 'icon-sm')}<span class="sr-only">Search playbooks</span><input type="search" id="pbSearch" placeholder="Search company or role…" value="${esc(state.pbSearch)}" autocomplete="off"></label>
+      </div>
+      ${fieldDeskHtml()}
+    </div>`
+  };
+}
+
 function viewPlaybooks([companyId]) {
   const co = companyPlaybooks.find((c) => c.id === companyId);
-  if (!co) {
-    return {
-      title: 'Company playbooks',
-      html: `<div class="container">
-        <header class="page-head"><div><span class="eyebrow eyebrow-accent"><span class="dot"></span>Playbooks</span><h1>Company interview playbooks</h1><p class="lead">Explore public deployment cases, hands-on exercises, and company-specific interview practice. Set one as your target to shape your final station.</p></div></header>
-        <div class="company-grid">
-          ${companyPlaybooks.map((c) => `
-            <a class="card card-link company-card" href="#/playbooks/${c.id}">
-              <div class="spread"><span class="company-logo" style="background:${esc(c.accentColor)}">${esc(c.logoBadge)}</span>${state.target === c.id ? `<span class="target">${icon('target', 'icon-sm')} Your target</span>` : ''}</div>
-              <h3>${esc(c.name)}</h3>
-              <p>${esc(c.tagline)}</p>
-              <div class="lab-tile-foot"><span>${c.exercise ? 'Field case · Hands-on exercise' : `${c.interviewStages.length} stages`}</span><span class="go">Open ${icon('arrowRight', 'icon-sm')}</span></div>
-            </a>`).join('')}
-        </div>
-      </div>`
-    };
-  }
+  if (!co) return fieldDeskPage();
 
   const isTarget = state.target === co.id;
   return {
@@ -1815,6 +1856,18 @@ const ACTIONS = {
     delete state.revealTwist[el.dataset.id]; rerender();
   },
   'stories-copy'() { copyMarkdown(storiesMarkdown(), 'fde-story-bank.md'); },
+  'pb-select'(el) {
+    state.pbSelected = el.dataset.id;
+    const directory = app.querySelector('.pb-directory');
+    const top = directory?.scrollTop || 0;
+    swap('fieldDesk', fieldDeskHtml());
+    const next = app.querySelector('.pb-directory');
+    if (next) next.scrollTop = top;
+  },
+  'pb-filter'(el) {
+    state.pbFilter = el.dataset.filter;
+    rerender();
+  },
   'set-target'(el) {
     state.target = state.target === el.dataset.id ? null : el.dataset.id; persist('fde_target', 'target');
     toast(state.target ? 'Target set. Your final station is updated.' : 'Target cleared.');
@@ -1886,6 +1939,11 @@ let saveTimer = null;
 const saveSoon = (key, stateKey) => { clearTimeout(saveTimer); saveTimer = setTimeout(() => persist(key, stateKey), 400); };
 
 app.addEventListener('input', (e) => {
+  if (e.target.id === 'pbSearch') {
+    state.pbSearch = e.target.value;
+    swap('fieldDesk', fieldDeskHtml());
+    return;
+  }
   const note = e.target.closest('textarea[data-note]');
   if (note) {
     const [did, phase] = note.dataset.note.split(':');
